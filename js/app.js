@@ -70,9 +70,7 @@
       phase: 0, index: 0, statuses: {}, revealed: false
     };
     save();
-    $("complete-panel").classList.add("hidden");
-    $("study-panel").classList.remove("hidden");
-    renderStudy();
+    showStudy();
   }
   function startSession() {
     startWithWords(getSelectedWords(), $("direction-select").value);
@@ -184,11 +182,16 @@
   }
   function resumeSession() {
     if (!state.session) { alert("Aucune séance à reprendre."); return; }
-    $("complete-panel").classList.add("hidden");
-    $("study-panel").classList.remove("hidden");
-    renderStudy();
+    showStudy();
   }
-
++
++  function showStudy() {
+     renderStudy();
++    const panel = $("study-panel");
++    if (panel.classList.contains("hidden")) return;
++    $("study-title").focus({ preventScroll: true });
++    panel.scrollIntoView({ block: "start" });
+   }
   function displayedWords() {
     const filter = $("list-filter").value;
     return state.words.filter(w => filter === "ALL" || w.level === filter);
@@ -262,10 +265,47 @@
     state.words.push({ id: makeId(), level: $("word-level").value, de, fr, note: $("word-note").value.trim(), plural: $("word-plural").value.trim(), revisions: 0 });
     save(); $("word-form").reset(); renderWords();
   }
-  function exportWords() {
+  async function exportWords() {
+  +    const defaultName = "vokabel-trainer-vocabulaire.json";
     const blob = new Blob([JSON.stringify({ version: "1.2", words: state.words }, null, 2)], { type: "application/json" });
-    const url = URL.createObjectURL(blob), a = document.createElement("a");
-    a.href = url; a.download = "vokabel-trainer-vocabulaire.json"; a.click(); URL.revokeObjectURL(url);
++    if (typeof window.showSaveFilePicker === "function") {
++      let file;
++      try {
++        file = await window.showSaveFilePicker({
++          id: "vokabel-trainer-export",
++          suggestedName: defaultName,
++          types: [{ description: "Vocabulaire JSON", accept: { "application/json": [".json"] } }]
++        });
++      } catch (error) {
++        if (error.name === "AbortError") return;
++        if (!["SecurityError", "NotSupportedError"].includes(error.name)) {
++          alert("Impossible d’ouvrir la fenêtre d’enregistrement.");
++          return;
++        }
++      }
++      if (file) {
++        try {
++          const writable = await file.createWritable();
++          await writable.write(blob);
++          await writable.close();
++        } catch (error) {
++          alert("Impossible d’enregistrer le fichier JSON. Réessaie dans un autre dossier.");
++        }
++        return;
++      }
++    }
++
++    const name = prompt("Nom du fichier JSON à télécharger", defaultName);
++    if (name === null) return;
++    const filename = name.trim().replace(/[\\/:*?"<>|]/g, "_").replace(/[. ]+$/, "") || defaultName;
++    const url = URL.createObjectURL(blob);
++    const link = document.createElement("a");
++    link.href = url;
++    link.download = /\.json$/i.test(filename) ? filename : `${filename}.json`;
++    document.body.append(link);
++    link.click();
++    link.remove();
++    setTimeout(() => URL.revokeObjectURL(url), 30_000);
   }
   function importWords(file) {
     if (!file) return;
@@ -351,10 +391,11 @@
 
   // Flèches du clavier pendant l'exercice.
   document.addEventListener("keydown", e => {
-    if (!state.session || ["INPUT","SELECT","TEXTAREA"].includes(document.activeElement.tagName)) return;
++    if (!state.session || $("study-panel").classList.contains("hidden")
++      || e.target.closest("input, select, textarea, summary")) return;
     if (e.key === "ArrowLeft") { e.preventDefault(); moveTo(state.session.index - 1); }
     if (e.key === "ArrowRight") { e.preventDefault(); goNext(); }
-    if (e.key === " " && !state.session.revealed) { e.preventDefault(); $("reveal-button").click(); }
++    if (e.key === " " && !e.target.closest("button, a") && !state.session.revealed) { e.preventDefault(); $("reveal-button").click(); }
   });
 
   window.addEventListener("beforeinstallprompt", event => {
