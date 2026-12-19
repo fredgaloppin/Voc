@@ -134,40 +134,40 @@
         <button class="btn-primary" type="submit">Ajouter le mot</button>
       </form>
      <details class="mt-4">
-+        <summary class="btn-secondary">Liste du vocabulaire</summary>
-+        <div class="mt-4 rounded-xl bg-indigo-50 p-3">
-+          <div class="flex flex-wrap items-center justify-between gap-2">
-+            <div>
-+              <p class="text-sm font-semibold text-indigo-900">Composer une série personnalisée de 20 mots</p>
-+              <p id="selection-count" class="mt-1 text-xs text-indigo-700">0 mot(s) sélectionné(s) · 20 requis pour commencer</p>
-+            </div>
-+            <div class="flex flex-wrap gap-2">
-+              <button id="clear-selection-button" class="btn-secondary">Effacer la sélection</button>
-+              <button id="start-selected-button" class="btn-primary" disabled>Étudier ces 20 mots</button>
-+            </div>
+        <summary class="btn-secondary">Liste du vocabulaire</summary>
+        <div class="mt-4 rounded-xl bg-indigo-50 p-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <p class="text-sm font-semibold text-indigo-900">Composer une série personnalisée de 20 mots</p>
+              <p id="selection-count" class="mt-1 text-xs text-indigo-700">0 mot(s) sélectionné(s) · 20 requis pour commencer</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button id="clear-selection-button" class="btn-secondary">Effacer la sélection</button>
+              <button id="start-selected-button" class="btn-primary" disabled>Étudier ces 20 mots</button>
+            </div>
           </div>
   <p class="mt-2 text-xs text-indigo-700">La case d’en-tête agit sur tous les mots du filtre. Pour lancer une série personnalisée, garde exactement 20 mots cochés, tous niveaux confondus.</p>
         </div>
       <div class="mt-4 flex flex-wrap items-center justify-between gap-2">
-+          <label class="text-sm font-medium">Afficher
-+            <select id="list-filter" class="field ml-2 inline-block w-auto">
-+              <option value="ALL">Tous les niveaux</option>
-+              <option>A1</option><option>A2</option><option>B1</option><option>B2</option><option>C1</option><option>C2</option>
-+            </select>
-+          </label>
-+          <span id="word-count" class="text-sm text-slate-500"></span>
-+        </div>
-+        <div class="mt-3 overflow-x-auto">
-+          <table class="w-full min-w-[520px] text-left text-sm">
-+            <thead><tr class="border-b border-slate-200 text-xs uppercase tracking-wide text-slate-500">
-+              <th class="py-2 pr-3"><label><input type="checkbox" id="select-all" aria-label="Sélectionner tous les mots affichés"></label>
-+              </th><th class="py-2 pr-3">Niveau</th><th class="py-2 pr-3">Allemand</th>
-+              <th class="py-2 pr-3">Français</th><th class="py-2 pr-3">Note</th>
-+              <th class="py-2 pr-3">Révisions</th><th class="py-2">Action</th></tr></thead>
-+            <tbody id="word-table"></tbody>
-+          </table>
-+        </div>
-+      </details>
+          <label class="text-sm font-medium">Afficher
+            <select id="list-filter" class="field ml-2 inline-block w-auto">
+              <option value="ALL">Tous les niveaux</option>
+              <option>A1</option><option>A2</option><option>B1</option><option>B2</option><option>C1</option><option>C2</option>
+            </select>
+          </label>
+          <span id="word-count" class="text-sm text-slate-500"></span>
+        </div>
+        <div class="mt-3 overflow-x-auto">
+          <table class="w-full min-w-[520px] text-left text-sm">
+            <thead><tr class="border-b border-slate-200 text-xs uppercase tracking-wide text-slate-500">
+              <th class="py-2 pr-3"><label><input type="checkbox" id="select-all" aria-label="Sélectionner tous les mots affichés"></label>
+              </th><th class="py-2 pr-3">Niveau</th><th class="py-2 pr-3">Allemand</th>
+              <th class="py-2 pr-3">Français</th><th class="py-2 pr-3">Note</th>
+              <th class="py-2 pr-3">Révisions</th><th class="py-2">Action</th></tr></thead>
+            <tbody id="word-table"></tbody>
+          </table>
+        </div>
+      </details>
     </section>
     <footer class="pb-3 text-center text-xs text-slate-400">Les données restent sur cet appareil. Pense à exporter régulièrement tes listes pour en garder une copie.</footer>
   </main>
