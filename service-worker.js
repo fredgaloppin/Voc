@@ -1,4 +1,4 @@
-const CACHE_NAME = "vokabel-trainer-v1-2";
+const CACHE_NAME = "vokabel-trainer-v1-3";
 const APP_FILES = [
   "./", "./index.html", "./manifest.webmanifest",
   "./css/app.css", "./js/vocabulary.js", "./js/app.js", "./icons/icon.svg"
