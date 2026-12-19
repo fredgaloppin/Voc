@@ -68,10 +68,10 @@ Pour une série de 40 ou 60 mots, le cycle continue en groupes de cinq avec rév
 
 ## Nouveautés de la version 1.1
 - Navigation par boutons Précédent / Suivant et par flèches gauche/droite du clavier.
-- Espace affiche la traduction.
+- Bouton: affiche la traduction.
 - Après révélation, « Bon · retirer » valide le mot pour l'étape courante et le retire de la boucle de cette étape.
 - « Pas bon » conserve le mot dans la boucle de révision.
-- La progression d'une étape continue jusqu'à ce que tous ses mots soient marqués « Bon ».
+- La progression d'une étape continue jusqu'à ce que tous ces mots soient marqués « Bon ».
 - Sélection personnalisée : coche exactement 20 mots dans le tableau, éventuellement de niveaux différents, puis clique sur « Étudier ces 20 mots ».
 
 ## Nouveautés de la version 1.2
@@ -85,3 +85,10 @@ Pour une série de 40 ou 60 mots, le cycle continue en groupes de cinq avec rév
 Les six listes par niveau sont des sélections pédagogiques allemand–français à classement indicatif. L’icône SVG fournie remplace l’icône absente des fichiers transmis.
 
 Pour mettre à jour une installation existante, garde la même adresse et le même port pour conserver les données du navigateur. Après la mise à jour, recharge la page pour afficher la nouvelle version.
+
++## Nouveautés de la version 1.3
++
++- Le démarrage et la reprise d’une séance amènent directement aux cartes.
++- Ouvre « Liste du vocabulaire » pour voir, filtrer ou sélectionner les mots. L’ajout de mots et les boutons d’import et d’export restent accessibles quand la liste est repliée.
++- « Exporter JSON » ouvre la fenêtre d’enregistrement si le navigateur la prend en charge. Tu peux modifier le nom du fichier et changer de dossier. Le navigateur peut rouvrir le dernier dossier utilisé pour cet export. Sinon, l’app demande le nom et le navigateur gère le téléchargement selon ses réglages.
++
