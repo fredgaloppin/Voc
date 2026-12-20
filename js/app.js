@@ -1,7 +1,36 @@
 (() => {
   "use strict";
   const STORAGE_KEY = "vokabel-trainer-v1";
-  const $ = (id) => document.getElementById(id);
+  // Les vues sont conservées en mémoire mais une seule est montée dans le DOM.
+  const studyView = document.getElementById("study-view");
+  const wordsView = document.getElementById("words-template").content.firstElementChild.cloneNode(true);
+  const elements = new Map([...document.querySelectorAll("[id]"), ...wordsView.querySelectorAll("[id]"), wordsView].map(el => [el.id, el]));
+  const $ = id => elements.get(id) || document.getElementById(id);
+  const PAGE_SIZE = 20;
+  let activeView = "study";
+  let pageNumber = 1;
+  let pageCount = 1;
+  let currentPageWords = [];
+  function switchView(view) {
+    if (activeView === view) return;
+    if (view === "study") {
+      // Ne pas conserver les lignes du tableau, même dans la vue détachée.
+      $("word-table").replaceChildren();
+      $("view-container").replaceChildren(studyView);
+    } else {
+      $("view-container").replaceChildren(wordsView);
+    }
+    activeView = view;
+    for (const [name, id] of [["study", "nav-study"], ["words", "nav-words"]]) {
+      const button = $(id), active = view === name;
+      button.classList.toggle("btn-primary", active);
+      button.classList.toggle("btn-secondary", !active);
+      if (active) button.setAttribute("aria-current", "page");
+      else button.removeAttribute("aria-current");
+    }
+    if (view === "words") renderWords();
+    else if (state.session && !$("study-panel").classList.contains("hidden")) renderStudy();
+  }
   const clone = (x) => JSON.parse(JSON.stringify(x));
   const levels = ["A1","A2","B1","B2","C1","C2"];
   const revisionCount = value => Number.isSafeInteger(value) && value >= 0 ? value : 0;
@@ -28,7 +57,13 @@
       revisions: revisionCount(word.revisions)
     };
   }
-  function save() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+  function updateResumeLabel() {
+    $("resume-button").textContent = state.session ? "Reprendre la séance disponible" : "Reprendre la séance";
+  }
+  function save() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    updateResumeLabel();
+  }
   function makeId() { return `w-${Date.now()}-${Math.random().toString(16).slice(2)}`; }
   function shuffle(items) {
     const a = [...items];
@@ -186,21 +221,49 @@
   }
 
   function showStudy() {
-     renderStudy();
+    switchView("study");
+    renderStudy();
     const panel = $("study-panel");
     if (panel.classList.contains("hidden")) return;
     $("study-title").focus({ preventScroll: true });
     panel.scrollIntoView({ block: "start" });
-   }
+  }
+
+  function searchKey(value) {
+    return String(value || "").normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/ß/g, "ss");
+  }
   function displayedWords() {
     const filter = $("list-filter").value;
-    return state.words.filter(w => filter === "ALL" || w.level === filter);
+    const tokens = searchKey($("word-search").value).trim().split(/\s+/).filter(Boolean);
+    return state.words.filter(w => {
+      if (filter !== "ALL" && w.level !== filter) return false;
+      const text = searchKey([w.de, w.plural, w.fr, w.note, w.level].join(" "));
+      return tokens.every(token => text.includes(token));
+    });
+  }
+  function goToPage(number) {
+    pageNumber = Math.max(1, Math.min(pageCount, Math.trunc(Number(number)) || 1));
+    renderWords();
   }
   function renderWords() {
+    if (activeView !== "words") return;
     const words = displayedWords();
-    $("word-count").textContent = `${words.length} mot(s)`;
+    pageCount = Math.max(1, Math.ceil(words.length / PAGE_SIZE));
+    pageNumber = Math.max(1, Math.min(pageNumber, pageCount));
+    const start = (pageNumber - 1) * PAGE_SIZE;
+    currentPageWords = words.slice(start, start + PAGE_SIZE);
+    $("word-count").textContent = words.length
+      ? `${start + 1}–${start + currentPageWords.length} sur ${words.length} mot(s)`
+      : "0 mot";
+    $("empty-results").classList.toggle("hidden", words.length > 0);
+    $("page-number").max = pageCount;
+    $("page-number").value = pageNumber;
+    $("page-total").textContent = `/ ${pageCount}`;
+    $("page-first").disabled = $("page-prev").disabled = pageNumber === 1;
+    $("page-next").disabled = $("page-last").disabled = pageNumber === pageCount;
+    $("page-number").disabled = pageCount === 1;
     const tbody = $("word-table"); tbody.replaceChildren();
-    words.forEach(word => {
+    currentPageWords.forEach(word => {
       const tr = document.createElement("tr"); tr.className = "border-b border-slate-100";
       const selectCell = document.createElement("td"); selectCell.className = "py-2 pr-3";
       const checkbox = document.createElement("input");
@@ -231,6 +294,9 @@
     selectAll.disabled = words.length === 0;
     selectAll.checked = words.length > 0 && visibleCount === words.length;
     selectAll.indeterminate = visibleCount > 0 && visibleCount < words.length;
+    const allOnPage = currentPageWords.length > 0 && currentPageWords.every(w => selectedIds.has(w.id));
+    $("select-page-button").disabled = currentPageWords.length === 0;
+    $("select-page-button").textContent = allOnPage ? "Désélectionner cette page" : "Sélectionner cette page";
     const count = selectedIds.size;
     $("selection-count").textContent = `${count} mot(s) sélectionné(s) · 20 requis pour commencer`;
     $("start-selected-button").disabled = count !== 20;
@@ -240,7 +306,7 @@
     if (selectedIds.size !== 20) { alert("Sélectionne exactement 20 mots."); return; }
     const words = state.words.filter(w => selectedIds.has(w.id));
     if (words.length !== 20) { alert("Certains mots sélectionnés ne sont plus dans la liste. Vérifie ta sélection."); return; }
-    startWithWords(words, $("direction-select").value);
+    startWithWords(words, $("custom-direction").value);
   }
   function editWord(id) {
     const word = state.words.find(w => w.id === id); if (!word) return;
@@ -266,7 +332,7 @@
     save(); $("word-form").reset(); renderWords();
   }
   async function exportWords() {
-      const defaultName = "vokabel-trainer-vocabulaire.json";
+    const defaultName = "vokabel-trainer-vocabulaire.json";
     const blob = new Blob([JSON.stringify({ version: "1.2", words: state.words }, null, 2)], { type: "application/json" });
     if (typeof window.showSaveFilePicker === "function") {
       let file;
@@ -278,7 +344,7 @@
         });
       } catch (error) {
         if (error.name === "AbortError") return;
-       if (!["SecurityError", "NotSupportedError"].includes(error.name)) {
+        if (!["SecurityError", "NotSupportedError"].includes(error.name)) {
           alert("Impossible d’ouvrir la fenêtre d’enregistrement.");
           return;
         }
@@ -356,6 +422,23 @@
     reader.readAsText(file);
   }
 
+  $("nav-study").addEventListener("click", () => switchView("study"));
+  $("nav-words").addEventListener("click", () => switchView("words"));
+  $("direction-select").addEventListener("change", () => { $("custom-direction").value = $("direction-select").value; });
+  $("custom-direction").addEventListener("change", () => { $("direction-select").value = $("custom-direction").value; });
+  $("word-search").addEventListener("input", () => goToPage(1));
+  $("page-first").addEventListener("click", () => goToPage(1));
+  $("page-prev").addEventListener("click", () => goToPage(pageNumber - 1));
+  $("page-next").addEventListener("click", () => goToPage(pageNumber + 1));
+  $("page-last").addEventListener("click", () => goToPage(pageCount));
+  $("page-number").addEventListener("change", e => goToPage(e.target.value));
+  $("select-page-button").addEventListener("click", () => {
+    const allOnPage = currentPageWords.every(w => selectedIds.has(w.id));
+    for (const word of currentPageWords) {
+      if (allOnPage) selectedIds.delete(word.id); else selectedIds.add(word.id);
+    }
+    renderWords();
+  });
   $("select-all").addEventListener("change", event => {
     for (const word of displayedWords()) {
       if (event.target.checked) selectedIds.add(word.id); else selectedIds.delete(word.id);
@@ -384,14 +467,14 @@
   $("bad-button").addEventListener("click", () => assess("pending"));
   $("new-series-button").addEventListener("click", startSession);
   $("word-form").addEventListener("submit", addWord);
-  $("list-filter").addEventListener("change", renderWords);
+  $("list-filter").addEventListener("change", () => goToPage(1));
   $("export-button").addEventListener("click", exportWords);
   $("import-button").addEventListener("click", () => $("import-file").click());
   $("import-file").addEventListener("change", e => importWords(e.target.files[0]));
 
   // Flèches du clavier pendant l'exercice.
   document.addEventListener("keydown", e => {
-    if (!state.session || $("study-panel").classList.contains("hidden")
+    if (activeView !== "study" || !state.session || $("study-panel").classList.contains("hidden")
       || e.target.closest("input, select, textarea, summary")) return;
     if (e.key === "ArrowLeft") { e.preventDefault(); moveTo(state.session.index - 1); }
     if (e.key === "ArrowRight") { e.preventDefault(); goNext(); }
@@ -413,6 +496,6 @@
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => navigator.serviceWorker.register("./service-worker.js").catch(err => console.warn("Service worker non enregistré", err)));
   }
-  renderWords();
-  if (state.session) $("resume-button").textContent = "Reprendre la séance disponible";
+  $("custom-direction").value = $("direction-select").value;
+  updateResumeLabel();
 })();
