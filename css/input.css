@@ -9,3 +9,10 @@
   .btn-secondary { @apply rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50; }
   .btn-quiet { @apply rounded-lg px-4 py-2.5 text-sm font-semibold text-slate-600 transition hover:bg-slate-100; }
 }
+
+/* Voc 1.4 : navigation et pagination sans dépendance supplémentaire. */
+.voc-nav{display:flex;gap:.5rem}.voc-nav button{flex:1}
+.voc-pagination{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:.5rem;margin-top:1rem}
+.voc-page-label{display:flex;align-items:center;gap:.4rem;font-size:.875rem;white-space:nowrap}
+.voc-page-label .field{width:4.5rem;padding:.4rem;text-align:center}
+.voc-pagination button:disabled,#select-page-button:disabled{opacity:.45;cursor:not-allowed}

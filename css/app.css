@@ -26,3 +26,10 @@
 .btn-bad{border:1px solid #f59e0b;border-radius:.5rem;background:#fffbeb;color:#92400e;padding:.625rem 1rem;font-size:.875rem;font-weight:700}
 .btn-bad:hover{background:#fef3c7}
 button:disabled{opacity:.45;cursor:not-allowed}
+
+/* Voc 1.4 : navigation et pagination sans dépendance supplémentaire. */
+.voc-nav{display:flex;gap:.5rem}.voc-nav button{flex:1}
+.voc-pagination{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:.5rem;margin-top:1rem}
+.voc-page-label{display:flex;align-items:center;gap:.4rem;font-size:.875rem;white-space:nowrap}
+.voc-page-label .field{width:4.5rem;padding:.4rem;text-align:center}
+.voc-pagination button:disabled,#select-page-button:disabled{opacity:.45;cursor:not-allowed}
