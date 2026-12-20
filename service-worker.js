@@ -1,4 +1,4 @@
-const CACHE_NAME = "vokabel-trainer-v1-3";
+const CACHE_NAME = "vokabel-trainer-v1-4";
 const APP_FILES = [
   "./", "./index.html", "./manifest.webmanifest",
   "./css/app.css", "./js/vocabulary.js", "./js/app.js", "./icons/icon.svg"
@@ -10,7 +10,7 @@ self.addEventListener("install", event => {
 self.addEventListener("activate", event => {
   event.waitUntil(caches.keys().then(keys => Promise.all(
     keys.filter(k => k.startsWith("vokabel-trainer-") && k !== CACHE_NAME).map(k => caches.delete(k))
-  )));
+  )).then(() => self.clients.claim()));
 });
 self.addEventListener("fetch", event => {
   if (event.request.method !== "GET") return;
